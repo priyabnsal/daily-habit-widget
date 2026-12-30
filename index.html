@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Habit Wizard — a colourful, private, self-hostable daily tracking dashboard. No account, no tracking, your data stays in your browser." />
+  <meta name="theme-color" content="#0b1020" />
+  <title>Habit Wizard — Daily Tracking Dashboard</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧙</text></svg>" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="bg-glow" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">🧙</span>
+      <div>
+        <h1>Habit Wizard</h1>
+        <p>Daily Tracking Dashboard</p>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <button id="customiseBtn" class="btn btn-ghost" type="button">⚙️ Customise</button>
+      <a class="btn btn-ghost" href="https://github.com/" target="_blank" rel="noopener">⭐ Star on GitHub</a>
+    </div>
+  </header>
+
+  <main class="layout">
+    <div id="demoBanner" class="demo-banner" hidden>
+      <span>✨ You're viewing <strong>sample demo data</strong> so you can explore. Clear it whenever you're ready to start your own tracking.</span>
+      <span class="demo-actions">
+        <button id="clearDemoBtn" class="btn btn-small" type="button">Clear demo &amp; start fresh</button>
+        <button id="dismissDemoBtn" class="btn btn-small btn-ghost" type="button">Keep exploring</button>
+      </span>
+    </div>
+
+    <section class="hero card" aria-label="Today at a glance">
+      <div class="hero-left">
+        <div class="date-nav">
+          <button id="prevDay" class="icon-btn" type="button" aria-label="Previous day">‹</button>
+          <div>
+            <h2 id="dateTitle">Today</h2>
+            <p id="dateSubtitle" class="muted"></p>
+          </div>
+          <button id="nextDay" class="icon-btn" type="button" aria-label="Next day">›</button>
+          <button id="todayBtn" class="btn btn-small btn-ghost" type="button">Today</button>
+        </div>
+        <p class="hero-copy">Small wins, stacked daily. Tick, tap, write one line — and watch the ring fill up.</p>
+        <div class="hero-stats">
+          <div class="stat">
+            <span class="stat-value" id="perfectDays">0</span>
+            <span class="stat-label">🔥 All-done days<br /><small>every habit done</small></span>
+          </div>
+          <div class="stat">
+            <span class="stat-value" id="bestStreak">0</span>
+            <span class="stat-label">⚡ Best current streak<br /><small>days in a row</small></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="ring-wrap" role="img" aria-label="Daily progress ring">
+        <svg class="ring" viewBox="0 0 180 180">
+          <circle class="ring-track" cx="90" cy="90" r="78" />
+          <circle id="ringProgress" class="ring-progress" cx="90" cy="90" r="78" />
+        </svg>
+        <div class="ring-centre">
+          <span id="ringCount">0/0</span>
+          <small>habits done</small>
+        </div>
+      </div>
+
+      <div class="week" aria-label="Last 7 days">
+        <h3>Last 7 days</h3>
+        <div id="weekBars" class="week-bars"></div>
+      </div>
+    </section>
+
+    <section aria-labelledby="moveHeading">
+      <h2 id="moveHeading" class="section-title"><span>🏃</span> Move</h2>
+      <div id="moveGrid" class="grid grid-2"></div>
+    </section>
+
+    <section aria-labelledby="basicsHeading">
+      <h2 id="basicsHeading" class="section-title"><span>🌿</span> Daily basics</h2>
+      <div id="basicsGrid" class="grid grid-3"></div>
+      <article class="card journal-card">
+        <div class="card-head">
+          <span class="habit-icon" style="--accent:#fb7185">✍️</span>
+          <div>
+            <h3>Write one line</h3>
+            <p class="muted">What was special about today? One honest line is enough.</p>
+          </div>
+          <span id="journalTick" class="tick" aria-hidden="true">✓</span>
+        </div>
+        <label class="sr-only" for="journalInput">One line about today</label>
+        <textarea id="journalInput" rows="2" maxlength="240" placeholder="e.g. Evening walk, good music, felt stronger today…"></textarea>
+        <p class="muted small" id="journalHint">Saved automatically on this device.</p>
+      </article>
+    </section>
+
+    <section aria-labelledby="foodHeading">
+      <h2 id="foodHeading" class="section-title"><span>🥗</span> Food</h2>
+      <div id="foodGrid" class="grid grid-2"></div>
+      <p class="muted small food-note">Calories count as done when your total lands close to your budget without going over. Set your own targets in Customise — this is a tracker, not medical advice.</p>
+    </section>
+
+    <section id="customSection" aria-labelledby="customHeading" hidden>
+      <h2 id="customHeading" class="section-title"><span>✨</span> Your habits</h2>
+      <div id="customGrid" class="grid grid-3"></div>
+    </section>
+
+    <section class="card weight-card" aria-labelledby="weightHeading">
+      <div class="card-head wrap">
+        <span class="habit-icon" style="--accent:#38bdf8">⚖️</span>
+        <div>
+          <h3 id="weightHeading">Weight trend</h3>
+          <p class="muted" id="weightSummary">Log your weight to see the trend. Judge the line, not a single day.</p>
+        </div>
+        <form id="weightForm" class="weight-form">
+          <label class="sr-only" for="weightInput">Weight in kilograms</label>
+          <input id="weightInput" type="number" inputmode="decimal" step="0.1" min="20" max="400" placeholder="kg" required />
+          <button class="btn btn-small" type="submit">Log</button>
+        </form>
+      </div>
+      <div id="weightGraph" class="weight-graph" role="img" aria-label="Weight trend graph"></div>
+    </section>
+
+    <footer class="footer">
+      <p>🔒 Private by design — everything is stored only in your browser's local storage. No account, no analytics, no server.</p>
+      <p>Fork it, make it yours, and share your version. Built with vanilla HTML, CSS &amp; JavaScript.</p>
+    </footer>
+  </main>
+
+  <dialog id="customiseDialog" aria-labelledby="customiseTitle">
+    <form method="dialog" class="dialog-head">
+      <h2 id="customiseTitle">Customise your dashboard</h2>
+      <button class="icon-btn" value="close" aria-label="Close">✕</button>
+    </form>
+
+    <h3>Targets</h3>
+    <p class="muted small">Change the daily goal for any counter habit.</p>
+    <div id="targetList" class="target-list"></div>
+
+    <h3>Add a habit</h3>
+    <form id="addHabitForm" class="add-habit">
+      <label>Name <input name="name" required maxlength="32" placeholder="e.g. Meditate" /></label>
+      <label>Icon <input name="icon" maxlength="4" placeholder="🧘" /></label>
+      <label>Type
+        <select name="kind">
+          <option value="check">Tick when done</option>
+          <option value="counter">Counter with target</option>
+        </select>
+      </label>
+      <label>Target <input name="target" type="number" min="1" step="any" value="1" /></label>
+      <label>Unit <input name="unit" maxlength="12" placeholder="min" /></label>
+      <label>Colour <input name="color" type="color" value="#a3e635" /></label>
+      <button class="btn" type="submit">Add habit</button>
+    </form>
+
+    <h3>Data</h3>
+    <div class="dialog-actions">
+      <button id="exportBtn" class="btn btn-ghost" type="button">⬇ Export JSON</button>
+      <button id="restoreDemoBtn" class="btn btn-ghost" type="button">↺ Restore demo data</button>
+      <button id="resetBtn" class="btn btn-danger" type="button">Reset everything</button>
+    </div>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>
