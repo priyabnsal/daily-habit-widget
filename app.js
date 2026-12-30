@@ -6,7 +6,6 @@
 */
 
 const STORAGE_KEY = "habit-wizard-v1";
-const DAY_MS = 24 * 60 * 60 * 1000;
 
 const DEFAULT_HABITS = [
   { id: "workout", name: "Workout", detail: "Any session counts — strength, yoga, sport, a long walk", icon: "🏋️", color: "#f472b6", kind: "check", section: "move", target: 1, unit: "", step: 1 },
@@ -50,15 +49,18 @@ const els = {
 
 /* ---------- dates ---------- */
 function toKey(date) {
-  const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
-  return d.toISOString().slice(0, 10);
+  // Local date parts: toISOString() would give yesterday east of UTC.
+  const pad = (n) => String(n).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 function fromKey(key) {
   const [y, m, d] = key.split("-").map(Number);
   return new Date(y, m - 1, d);
 }
 function addDays(key, days) {
-  return toKey(new Date(fromKey(key).getTime() + days * DAY_MS));
+  const d = fromKey(key);
+  d.setDate(d.getDate() + days);
+  return toKey(d);
 }
 function todayKey() { return toKey(new Date()); }
 function prettyDate(key) {

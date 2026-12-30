@@ -4,8 +4,9 @@
 
 No account. No tracking. No backend. Fork it, open it, and start stacking small wins today.
 
-> 📸 **Screenshot placeholder:** add a screenshot or GIF of your dashboard here (for example `docs/screenshot.png`) and replace this note with:
-> `![Habit Wizard dashboard](docs/screenshot.png)`
+**[Try it now](https://priyabnsal.github.io/daily-habit-widget/)**
+
+![Habit Wizard dashboard with sample data](docs/screenshot.png)
 
 ---
 
@@ -38,8 +39,8 @@ Most habit trackers are either grey spreadsheets or subscription apps that own y
 ### Option 1 — just open it
 
 ```bash
-git clone https://github.com/<your-username>/daily-habit-wizard.git
-cd daily-habit-wizard
+git clone https://github.com/<your-username>/daily-habit-widget.git
+cd daily-habit-widget
 open index.html        # macOS — or double-click the file
 ```
 
@@ -50,7 +51,7 @@ That's it. No server needed.
 1. Fork this repository (or push your copy to GitHub).
 2. Go to **Settings → Pages**.
 3. Under **Build and deployment**, choose **Deploy from a branch**, select `main` and `/ (root)`, then **Save**.
-4. Your dashboard will be live at `https://<your-username>.github.io/daily-habit-wizard/`.
+4. Your dashboard will be live at `https://<your-username>.github.io/daily-habit-widget/`.
 
 > 💡 Tip: on your phone, open the Pages link and use **Add to Home Screen** for an app-like shortcut.
 
