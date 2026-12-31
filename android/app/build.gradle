@@ -1,0 +1,31 @@
+plugins { id 'com.android.application' }
+
+// The app shows the same three files as the website.
+def webFiles = tasks.register('webFiles', Copy) {
+    from(rootProject.file('..')) { include 'index.html', 'styles.css', 'app.js' }
+    into layout.buildDirectory.dir('web')
+}
+
+android {
+    namespace 'com.priyabnsal.habitwizard'
+    compileSdk 37
+    defaultConfig {
+        applicationId 'com.priyabnsal.habitwizard'
+        minSdk 26
+        targetSdk 36
+        versionCode 1
+        versionName '1.0.0'
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    sourceSets.main.assets.srcDirs = [layout.buildDirectory.dir('web').get().asFile]
+}
+
+tasks.named('preBuild') { dependsOn webFiles }
+
+dependencies {
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.json:json:20240303'
+}

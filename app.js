@@ -3,9 +3,11 @@
 /*
   Habit Wizard — Daily Tracking Dashboard
   Vanilla JS, no dependencies. All data lives in localStorage on this device.
+  In the Android app it lives in the app's own storage, so the widget can read it.
 */
 
 const STORAGE_KEY = "habit-wizard-v1";
+const app = window.HabitWizardApp;
 
 const DEFAULT_HABITS = [
   { id: "workout", name: "Workout", detail: "Any session counts — strength, yoga, sport, a long walk", icon: "🏋️", color: "#f472b6", kind: "check", section: "move", target: 1, unit: "", step: 1 },
@@ -19,6 +21,7 @@ const DEFAULT_HABITS = [
 ];
 
 let selectedDate = toKey(new Date());
+let lastToday = selectedDate;
 let state = loadState();
 
 const $ = (id) => document.getElementById(id);
@@ -45,6 +48,7 @@ const els = {
   weightInput: $("weightInput"),
   dialog: $("customiseDialog"),
   targetList: $("targetList"),
+  widgetTip: $("widgetTip"),
 };
 
 /* ---------- dates ---------- */
@@ -117,13 +121,19 @@ function seedDemo() {
   };
 }
 
+function emptyState() {
+  return { version: 1, demo: false, demoDismissed: true, habits: structuredClone(DEFAULT_HABITS), entries: {}, journal: {}, weights: [] };
+}
+// The app starts empty: sample data on a home screen widget would be confusing.
+function firstState() { return app ? emptyState() : seedDemo(); }
+
 function loadState() {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = app ? app.load() : localStorage.getItem(STORAGE_KEY);
     if (!raw) {
-      const seeded = seedDemo();
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(seeded));
-      return seeded;
+      const first = firstState();
+      store(first);
+      return first;
     }
     const parsed = JSON.parse(raw);
     if (!parsed || !Array.isArray(parsed.habits)) throw new Error("bad state");
@@ -132,11 +142,52 @@ function loadState() {
     parsed.weights ||= [];
     return parsed;
   } catch {
-    return seedDemo();
+    return firstState();
   }
 }
-function save() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+function store(data) {
+  if (app) app.save(JSON.stringify(data));
+  else localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+}
+function save() { store(state); }
+
+/** Keeps only what the dashboard understands, because a file can contain anything. */
+function readExport(text) {
+  const data = JSON.parse(text);
+  if (!Array.isArray(data?.habits)) throw new Error("not an export");
+  const isId = (id) => /^[\w-]{1,64}$/.test(id) && id !== "write";
+  const isDay = (day) => /^\d{4}-\d{2}-\d{2}$/.test(day) && toKey(fromKey(day)) === day;
+  const amount = (value, fallback) => (Number.isFinite(value) && value > 0 ? value : fallback);
+  const days = (values) => Object.entries(values ?? {}).filter(([day]) => isDay(day));
+  const ids = new Set();
+  const habits = data.habits.filter((h) => h && typeof h.name === "string" && h.name.trim() && isId(h.id) && !ids.has(h.id) && ids.add(h.id)).map((h) => {
+    const section = ["move", "basics", "food"].includes(h.section) ? h.section : "custom";
+    return {
+      id: h.id,
+      name: h.name.slice(0, 32),
+      detail: String(h.detail ?? "").slice(0, 120),
+      icon: String(h.icon || "✨").slice(0, 16),
+      color: /^#[\da-f]{6}$/i.test(h.color) ? h.color : "#a3e635",
+      kind: h.kind === "counter" ? "counter" : "check",
+      section,
+      target: amount(h.target, 1),
+      unit: String(h.unit ?? "").slice(0, 12),
+      step: amount(h.step, 1),
+      ...(section === "custom" && { custom: true }),
+    };
+  });
+  if (!habits.length) throw new Error("no habits");
+  return {
+    version: 1,
+    demo: data.demo === true,
+    demoDismissed: data.demoDismissed === true,
+    habits,
+    entries: Object.fromEntries(days(data.entries).map(([day, values]) => [day,
+      Object.fromEntries(Object.entries(values ?? {}).filter(([id, value]) => isId(id) && Number.isFinite(value) && value >= 0))])),
+    journal: Object.fromEntries(days(data.journal).filter(([, line]) => typeof line === "string" && line.trim()).map(([day, line]) => [day, line.slice(0, 240)])),
+    weights: (Array.isArray(data.weights) ? data.weights : [])
+      .filter((w) => isDay(w?.date) && Number.isFinite(w.kg) && w.kg >= 20 && w.kg <= 400).map(({ date, kg }) => ({ date, kg })),
+  };
 }
 
 /* ---------- habit logic ---------- */
@@ -463,6 +514,7 @@ $("addHabitForm").addEventListener("submit", (event) => {
 });
 
 $("exportBtn").addEventListener("click", () => {
+  if (app) { app.export(JSON.stringify(state, null, 2), "habit-wizard-data.json"); return; }
   const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
@@ -470,6 +522,23 @@ $("exportBtn").addEventListener("click", () => {
   a.download = "habit-wizard-data.json";
   a.click();
   URL.revokeObjectURL(url);
+});
+$("importBtn").addEventListener("click", () => $("importFile").click());
+$("importFile").addEventListener("change", async (event) => {
+  const file = event.target.files[0];
+  if (!file) return;
+  let imported;
+  try {
+    imported = readExport(await file.text());
+  } catch {
+    alert("This file can't be imported. Choose a file made with Export JSON.");
+  }
+  event.target.value = "";
+  if (!imported || !confirm("Replace everything on this device with the data in this file?")) return;
+  state = imported;
+  save();
+  render();
+  els.dialog.close();
 });
 $("restoreDemoBtn").addEventListener("click", () => {
   if (!confirm("Replace current data with the sample demo data?")) return;
@@ -479,9 +548,50 @@ $("restoreDemoBtn").addEventListener("click", () => {
 });
 $("resetBtn").addEventListener("click", () => {
   if (!confirm("Reset everything? All entries, journal lines and weights on this device will be deleted.")) return;
-  state = { version: 1, demo: false, demoDismissed: true, habits: structuredClone(DEFAULT_HABITS), entries: {}, journal: {}, weights: [] };
+  state = emptyState();
   save();
   render();
 });
 
 render();
+
+/* ---------- coming back, and the Android app ---------- */
+/** Shows changes made in the widget or another tab, and moves on to a new day. */
+function refreshHabits() {
+  state = loadState();
+  if (lastToday !== todayKey()) {
+    if (selectedDate === lastToday) {
+      els.journalInput.blur();
+      selectedDate = todayKey();
+    }
+    lastToday = todayKey();
+  }
+  render();
+  if (app) els.widgetTip.hidden = !app.canAddWidget() || app.hasWidget() || Boolean(state.widgetTipDismissed);
+}
+document.addEventListener("visibilitychange", () => { if (!document.hidden) refreshHabits(); });
+
+// The Android app calls these two.
+function writeToday() {
+  els.dialog.close();
+  selectedDate = todayKey();
+  render();
+  els.journalInput.scrollIntoView({ block: "center", behavior: "instant" });
+  els.journalInput.focus();
+}
+function closeDialog() {
+  const open = els.dialog.open;
+  els.dialog.close();
+  return open;
+}
+
+if (app) {
+  document.documentElement.classList.add("in-app");
+  $("widgetSettings").hidden = !app.canAddWidget();
+  document.querySelectorAll("[data-add-widget]").forEach((button) => button.addEventListener("click", () => app.addWidget()));
+  $("dismissWidgetTip").addEventListener("click", () => {
+    state.widgetTipDismissed = true;
+    save();
+    els.widgetTip.hidden = true;
+  });
+}

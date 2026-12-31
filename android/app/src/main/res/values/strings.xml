@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Habit Wizard</string>
+    <string name="widget_name">Today’s habits</string>
+    <string name="widget_description">Tick habits and fill the ring from your home screen.</string>
+    <string name="widget_start">Open Habit Wizard to start</string>
+    <string name="write_line">Write one line about today</string>
+    <string name="line_written">Today’s line is written</string>
+    <string name="habits_done">%1$d of %2$d habits done. Opens the app</string>
+    <string name="tick_done">%1$s, done. Tap to undo</string>
+    <string name="tick_empty">%1$s, not done. Tap to mark done</string>
+    <string name="counter_add">%1$s, %2$s. Tap to add %3$s</string>
+    <string name="amount">%1$s / %2$s %3$s</string>
+    <string name="done">Done</string>
+    <string name="not_done">Not yet</string>
+    <string name="save_failed">Could not save. Check that your phone has free space.</string>
+    <string name="exported">Your data was saved.</string>
+    <string name="export_failed">The file could not be saved.</string>
+    <string name="no_browser">No app can open this link.</string>
+</resources>
