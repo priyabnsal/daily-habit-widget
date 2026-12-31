@@ -22,6 +22,7 @@
     </div>
     <div class="topbar-actions">
       <button id="customiseBtn" class="btn btn-ghost" type="button">⚙️ Customise</button>
+      <a class="btn btn-ghost web-only" href="https://github.com/priyabnsal/daily-habit-widget#-android-app-and-widget" target="_blank" rel="noopener">📱 Android app</a>
       <a class="btn btn-ghost" href="https://github.com/priyabnsal/daily-habit-widget" target="_blank" rel="noopener">⭐ Star on GitHub</a>
     </div>
   </header>
@@ -32,6 +33,14 @@
       <span class="demo-actions">
         <button id="clearDemoBtn" class="btn btn-small" type="button">Clear demo &amp; start fresh</button>
         <button id="dismissDemoBtn" class="btn btn-small btn-ghost" type="button">Keep exploring</button>
+      </span>
+    </div>
+
+    <div id="widgetTip" class="demo-banner" hidden>
+      <span>📱 Tick habits from your home screen with the <strong>widget</strong>. Anyone who sees your screen can see your habits, but not the line you write.</span>
+      <span class="demo-actions">
+        <button class="btn btn-small" type="button" data-add-widget>Add the widget</button>
+        <button id="dismissWidgetTip" class="btn btn-small btn-ghost" type="button">Not now</button>
       </span>
     </div>
 
@@ -127,7 +136,7 @@
     </section>
 
     <footer class="footer">
-      <p>🔒 Private by design — everything is stored only in your browser's local storage. No account, no analytics, no server.</p>
+      <p>🔒 Private by design — everything is stored only on this device. No account, no analytics, no server.</p>
       <p>Fork it, make it yours, and share your version. Built with vanilla HTML, CSS &amp; JavaScript.</p>
     </footer>
   </main>
@@ -158,9 +167,17 @@
       <button class="btn" type="submit">Add habit</button>
     </form>
 
+    <div id="widgetSettings" hidden>
+      <h3>Home screen widget</h3>
+      <p class="muted small">Tick habits without opening the app. It never shows the line you write.</p>
+      <button class="btn btn-small" type="button" data-add-widget>Add the widget</button>
+    </div>
+
     <h3>Data</h3>
     <div class="dialog-actions">
       <button id="exportBtn" class="btn btn-ghost" type="button">⬇ Export JSON</button>
+      <button id="importBtn" class="btn btn-ghost" type="button">⬆ Import JSON</button>
+      <input id="importFile" type="file" accept=".json,application/json" hidden />
       <button id="restoreDemoBtn" class="btn btn-ghost" type="button">↺ Restore demo data</button>
       <button id="resetBtn" class="btn btn-danger" type="button">Reset everything</button>
     </div>
